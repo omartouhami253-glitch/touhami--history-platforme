@@ -10,7 +10,191 @@
   <meta property="og:title" content="منصة الأستاذ عمر بن أحمد توهامي">
   <meta property="og:description" content="فضاء علمي مفتوح لعرض الكتب التاريخية وسلاسل طلبة الجامعة وأبحاث الأساتذة والباحثين.">
   <meta property="og:type" content="website">
-  <meta property="og:url" content="https://YOUR-SITE.netlify.app/">
+  <meta property="og:url"<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة الأستاذ عمر بن أحمد توهامي</title>
+<style>
+  :root { --bg:#f7f5f0; --card:#fff; --ink:#1d1d1f; --muted:#6b6b70; --accent:#7a4f1d; --line:#e4e0d6; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Tahoma, sans-serif; background:var(--bg); color:var(--ink); line-height:1.7; }
+  header { background:var(--accent); color:#fff; padding:24px 16px; text-align:center; }
+  header h1 { margin:0; font-size:1.4rem; }
+  header p { margin:6px 0 0; opacity:.9; font-size:.95rem; }
+  main { max-width:960px; margin:0 auto; padding:16px; }
+  .toolbar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+  .toolbar input, .toolbar select { flex:1 1 180px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font:inherit; background:#fff; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:8px; }
+  .card h3 { margin:0; font-size:1.05rem; }
+  .meta { font-size:.85rem; color:var(--muted); }
+  .desc { font-size:.92rem; margin:0; flex:1; }
+  .actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .btn { display:inline-block; padding:8px 14px; border-radius:8px; text-decoration:none; font:inherit; font-size:.9rem; border:1px solid var(--accent); color:var(--accent); background:#fff; cursor:pointer; }
+  .btn.primary { background:var(--accent); color:#fff; }
+  .btn.danger { border-color:#b00020; color:#b00020; }
+  .empty, .status { text-align:center; color:var(--muted); padding:24px; }
+  .tag { display:inline-block; background:#efe6d6; color:var(--accent); border-radius:6px; padding:2px 8px; font-size:.8rem; }
+  #admin { display:none; margin-top:32px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:20px; }
+  #admin form { display:grid; gap:10px; }
+  #admin input, #admin select, #admin textarea { padding:10px; border:1px solid var(--line); border-radius:8px; font:inherit; width:100%; }
+  footer { text-align:center; color:var(--muted); font-size:.85rem; padding:24px 16px 40px; }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>منصة الأستاذ عمر بن أحمد توهامي</h1>
+  <p>كتب وبحوث وسلاسل للطلبة الجامعيين، مجاناً</p>
+</header>
+
+<main>
+  <div class="toolbar">
+    <input id="q" type="search" placeholder="ابحث بالعنوان أو السلسلة أو الوصف...">
+    <select id="kind">
+      <option value="">كل الأنواع</option>
+      <option value="كتاب">كتب</option>
+      <option value="بحث">بحوث</option>
+      <option value="سلسلة">سلاسل</option>
+    </select>
+  </div>
+
+  <div id="list" class="grid"><div class="status">جارٍ التحميل...</div></div>
+
+  <section id="admin">
+    <h2>لوحة الإدارة</h2>
+    <div id="loginBox">
+      <form id="loginForm">
+        <input id="email" type="email" placeholder="البريد الإلكتروني" required>
+        <input id="password" type="password" placeholder="كلمة المرور" required>
+        <button class="btn primary" type="submit">دخول</button>
+        <div id="loginMsg" class="status"></div>
+      </form>
+    </div>
+    <div id="uploadBox" style="display:none">
+      <form id="uploadForm">
+        <input id="title" placeholder="عنوان الكتاب أو البحث" required>
+        <select id="ukind">
+          <option value="كتاب">كتاب</option>
+          <option value="بحث">بحث</option>
+          <option value="سلسلة">سلسلة</option>
+        </select>
+        <input id="series" placeholder="اسم السلسلة (اختياري)">
+        <textarea id="description" rows="3" placeholder="وصف مختصر"></textarea>
+        <input id="externalUrl" type="url" placeholder="رابط مكتبة نور أو منصة البيع (اختياري)">
+        <input id="file" type="file" accept="application/pdf" required>
+        <button class="btn primary" type="submit">رفع ونشر</button>
+        <button class="btn" type="button" id="logout">خروج</button>
+        <div id="uploadMsg" class="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <a href="#admin">إدارة المنصة</a>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ===== 1. ضع بيانات مشروع Supabase هنا ===== */
+const SUPABASE_URL = "https://YOUR-PROJECT.supabase.co";
+const SUPABASE_ANON_KEY = "YOUR-ANON-KEY";
+const BUCKET = "books";
+/* ========================================== */
+
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let allBooks = [];
+
+async function loadBooks() {
+  const { data, error } = await sb.from("books").select("*").order("created_at", { ascending: false });
+  if (error) { $("list").innerHTML = `<div class="status">تعذر تحميل المحتوى: ${esc(error.message)}</div>`; return; }
+  allBooks = data;
+  render();
+}
+
+function render() {
+  const q = $("q").value.trim().toLowerCase();
+  const k = $("kind").value;
+  const items = allBooks.filter(b =>
+    (!k || b.kind === k) &&
+    (!q || [b.title, b.series, b.description].some(v => (v || "").toLowerCase().includes(q)))
+  );
+  if (!items.length) { $("list").innerHTML = `<div class="empty">لا توجد نتائج.</div>`; return; }
+  $("list").innerHTML = items.map(b => `
+    <article class="card">
+      <span class="tag">${esc(b.kind)}</span>
+      <h3>${esc(b.title)}</h3>
+      <div class="meta">${b.series ? "السلسلة: " + esc(b.series) : ""}</div>
+      <p class="desc">${esc(b.description)}</p>
+      <div class="actions">
+        ${b.file_url ? `<a class="btn primary" href="${esc(b.file_url)}" target="_blank" rel="noopener" download>تحميل مجاني</a>` : ""}
+        ${b.external_url ? `<a class="btn" href="${esc(b.external_url)}" target="_blank" rel="noopener">المزيد</a>` : ""}
+      </div>
+    </article>`).join("");
+}
+
+$("q").addEventListener("input", render);
+$("kind").addEventListener("change", render);
+
+/* ===== الإدارة ===== */
+function showAdmin() { $("admin").style.display = "block"; $("admin").scrollIntoView({ behavior: "smooth" }); }
+
+async function refreshAdmin() {
+  const { data } = await sb.auth.getSession();
+  const logged = !!data.session;
+  $("loginBox").style.display = logged ? "none" : "block";
+  $("uploadBox").style.display = logged ? "block" : "none";
+}
+
+if (location.hash === "#admin") showAdmin();
+window.addEventListener("hashchange", () => { if (location.hash === "#admin") showAdmin(); });
+document.querySelector('footer a').addEventListener("click", e => { e.preventDefault(); showAdmin(); });
+
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const { error } = await sb.auth.signInWithPassword({ email: $("email").value, password: $("password").value });
+  $("loginMsg").textContent = error ? "بيانات الدخول غير صحيحة." : "";
+  if (!error) refreshAdmin();
+});
+
+$("logout").addEventListener("click", async () => { await sb.auth.signOut(); refreshAdmin(); });
+
+$("uploadForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const file = $("file").files[0];
+  if (!file) return;
+  $("uploadMsg").textContent = "جارٍ الرفع...";
+  const path = `${Date.now()}.pdf`;
+  const up = await sb.storage.from(BUCKET).upload(path, file, { contentType: "application/pdf" });
+  if (up.error) { $("uploadMsg").textContent = "فشل رفع الملف: " + up.error.message; return; }
+  const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(path);
+  const { error } = await sb.from("books").insert({
+    title: $("title").value,
+    kind: $("ukind").value,
+    series: $("series").value || null,
+    description: $("description").value || null,
+    external_url: $("externalUrl").value || null,
+    file_url: pub.publicUrl
+  });
+  if (error) { $("uploadMsg").textContent = "فشل الحفظ: " + error.message; return; }
+  $("uploadMsg").textContent = "تم النشر بنجاح.";
+  e.target.reset();
+  loadBooks();
+});
+
+refreshAdmin();
+loadBooks();
+</script>
+</body>
+</html>
+ content="https://YOUR-SITE.netlify.app/">
   <meta property="og:locale" content="ar_DZ">
   <style>
     body {
